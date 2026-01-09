@@ -1,5 +1,7 @@
 const std = @import("std");
 const ci = @cImport(@cInclude("miniaudio.h"));
+const io = @import("io.zig");
+const term = @import("terminal.zig");
 
 const Audio = struct {
     engine: ci.ma_engine = undefined,
@@ -34,5 +36,11 @@ pub fn main() !void {
     try music.playTrack(track);
 
     std.log.info("Playing...\n", .{});
-    std.Thread.sleep(std.time.ns_per_s * 5);
+
+    const hn = term.enableRaw();
+    defer term.disableRaw(hn);
+
+    while (true) {
+        if (try io.inputChar() == 'q') break;
+    }
 }
